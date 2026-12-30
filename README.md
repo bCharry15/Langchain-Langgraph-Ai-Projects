@@ -1,177 +1,144 @@
+<div align="center">
+
 # LangChain, LangGraph and AI Projects
 
-A collection of Python projects exploring Google Gemini, LangChain, and LangGraph through practical applications: resume analysis, conversational assistants, document retrieval, meeting processing, technical support, and persistent memory.
+**Six Python applications that put LLMs to work: structured evaluation, RAG, stateful agent workflows, human-in-the-loop review, and persistent semantic memory.**
 
-Developed while following a course and extending its exercises with Gemini integrations, local persistence, and additional application features.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat-square&logo=python&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-stateful_workflows-1C3C3C?style=flat-square)
+![Gemini](https://img.shields.io/badge/Google_Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Chroma](https://img.shields.io/badge/Chroma-vector_store-FF6446?style=flat-square)
+![Tests](https://img.shields.io/badge/Helpdesk-mocked_tests-2EA043?style=flat-square)
 
-## Projects
+</div>
 
-| # | Project | Description | Main technologies |
-| --- | --- | --- | --- |
-| 01 | [AI CV Analyzer](projects/01-cv-analyzer/) | Analyzes PDF resumes and evaluates candidate profiles against a job description using structured outputs. | Streamlit, LangChain, Gemini, Pydantic, PyPDF |
-| 02 | [Configurable AI Chatbot](projects/02-configurable-ai-chatbot/) | Chat interface with configurable personalities, adjustable temperature, and session-based conversation history. | Streamlit, LangChain, Gemini |
-| 03 | [Legal RAG Assistant](projects/03-legal-rag-assistant/) | Retrieves information from a local legal-document vector index to generate contextual answers. | Streamlit, LangChain, Gemini, Chroma |
-| 04 | [LangGraph Meeting Processor](projects/04-langgraph-meeting-processor/) | Processes meeting notes or transcribes selected media to extract participants, topics, action items, minutes, and summaries. | LangGraph, Gemini, Google Gen AI SDK, Tkinter |
-| 05 | [Helpdesk System](projects/05-helpdesk-system/) | Searches a knowledge base, classifies support requests, and routes them to an automatic response or human review. | Streamlit, LangGraph, Gemini, Chroma, SQLite |
-| 06 | [Multi-User Chat System](projects/06-multiuser-chat-system/) | Supports local user profiles, multiple conversations, persistent history, and semantic memory across a user's chats. | Streamlit, LangChain, LangGraph, Gemini, Chroma, SQLite |
+---
 
-## Implemented Concepts
+## Overview
 
-- **Prompt engineering:** task-specific instructions, assistant personalities, and dynamic context.
-- **Structured outputs:** Pydantic schemas and parsers for candidate evaluations and extracted memories.
-- **Retrieval-Augmented Generation:** retrieve relevant documents before generating answers.
-- **Query expansion:** generate alternative queries to improve document retrieval.
-- **Stateful workflows:** define LangGraph nodes, transitions, and conditional routing.
-- **Human-in-the-loop processing:** pause a support workflow for human input and resume from a checkpoint.
-- **Persistent conversations:** store conversation state in SQLite using individual chat threads.
-- **Semantic memory:** extract useful user information, store embeddings, and retrieve relevant facts in later conversations.
-- **Multimodal input:** transcribe meeting media before processing its content.
+Each project is a self-contained application that solves a concrete problem with Google Gemini, LangChain and LangGraph. Together they cover the main building blocks of applied LLM engineering:
 
-## Project Highlights
+- **Structured outputs** validated with Pydantic instead of free text.
+- **Retrieval-Augmented Generation** with Chroma, including multi-query expansion.
+- **Stateful workflows** in LangGraph with conditional routing and checkpoints.
+- **Human-in-the-loop**: a workflow that pauses, waits for a person, and resumes.
+- **Two kinds of memory**: conversation state (SQLite checkpoints) and long-term semantic memory (embeddings).
 
-### 01 · AI CV Analyzer
+> **Context:** these projects started from an online course and were extended with Gemini integrations, local persistence, a human-review flow, multi-user memory and additional features. They are built for local, educational use. See [Scope and limitations](#scope-and-limitations).
 
-A Streamlit application for comparing a candidate's resume with a job description.
+## Projects at a glance
 
-- Upload a resume in PDF format.
-- Extract its text.
-- Analyze experience, education, and skills.
-- Identify strengths and areas for improvement.
-- Generate a candidate-to-position match evaluation.
-- Present structured results through the interface.
+| # | Project | What it does | Key techniques |
+|---|---------|--------------|----------------|
+| 01 | [AI CV Analyzer](projects/01-cv-analyzer/) | Compares a PDF resume with a job description and returns a structured match evaluation. | Pydantic schemas, structured output, PyPDF |
+| 02 | [Configurable AI Chatbot](projects/02-configurable-ai-chatbot/) | Chat with selectable personalities and adjustable temperature. | Session state, prompt design |
+| 03 | [Legal RAG Assistant](projects/03-legal-rag-assistant/) | Answers questions from a local legal-document index. | Chroma, multi-query retrieval |
+| 04 | [Meeting Processor](projects/04-langgraph-meeting-processor/) | Turns meeting notes or media into participants, topics, action items, minutes and a summary. | Sequential LangGraph, multimodal transcription, retries |
+| 05 | [Helpdesk System](projects/05-helpdesk-system/) | Classifies support requests, answers from a knowledge base or escalates to a human. | RAG, conditional routing, human-in-the-loop, SQLite checkpoints, tests |
+| 06 | [Multi-User Chat](projects/06-multiuser-chat-system/) | Multiple profiles and chats with persistent history and cross-chat semantic memory. | LangGraph checkpoints, Chroma memories, embeddings |
 
-[View project documentation →](projects/01-cv-analyzer/README.md)
+<!--
+Add screenshots here once captured, for example:
+| CV Analyzer | Helpdesk | Multi-User Chat |
+|---|---|---|
+| ![cv](docs/screenshots/cv-analyzer.png) | ![helpdesk](docs/screenshots/helpdesk.png) | ![chat](docs/screenshots/multiuser-chat.png) |
+-->
 
-### 02 · Configurable AI Chatbot
+## Architecture of the three LangGraph workflows
 
-A conversational application with configurable assistant behavior.
+### 05 · Helpdesk: RAG with human review
 
-- Select an assistant personality.
-- Adjust response temperature.
-- Maintain conversation history during the Streamlit session.
-- Start a new conversation.
-- Generate responses through Google Gemini.
+The graph retrieves context, classifies the request, and either answers automatically or pauses for a human. The pause is a real checkpoint: the run is stored in SQLite and resumes from where it stopped once a person responds.
 
-[View project documentation →](projects/02-configurable-ai-chatbot/README.md)
+```mermaid
+flowchart LR
+    S([Start]) --> R[Retrieve context<br/>Chroma + multi-query]
+    R --> C[Classify request]
+    C -->|resolvable| A[Generate final answer]
+    C -->|needs a person| E[Prepare escalation]
+    E --> P{{Pause: human review<br/>checkpoint in SQLite}}
+    P --> H[Process human response]
+    A --> Z([End])
+    H --> Z
+```
 
-### 03 · Legal RAG Assistant
+### 06 · Multi-user chat: two layers of memory
 
-An educational assistant designed to answer questions using a local legal-document index.
+Conversation history and long-term memory are stored separately on purpose, so a user's facts can be recalled in a brand-new chat.
 
-- Retrieve relevant document fragments with Chroma.
-- Expand searches using alternative queries.
-- Include retrieved context in the generation prompt.
-- Separate query-generation and answer-generation configuration.
-
-The project requires a prepared local index. Dependency installation and index setup still need a dedicated guide.
-
-### 04 · LangGraph Meeting Processor
-
-A sequential workflow that transforms meeting content into structured information.
-
-- Select text, audio, or video files through a desktop file picker.
-- Transcribe selected media using Gemini.
-- Extract participants and discussion topics.
-- Identify action items and responsibilities.
-- Generate formal meeting minutes.
-- Produce a brief executive summary.
-- Retry transcription requests after temporary quota or availability errors.
-
-The workflow is implemented in `procesador_reuniones_langgraph.py`.
-
-### 05 · Helpdesk System
-
-A technical support application that combines RAG with human review.
-
-- Index sample Markdown documentation.
-- Retrieve relevant information with Chroma and multi-query retrieval.
-- Classify incoming support requests.
-- Generate an automatic response or escalate to a human agent.
-- Resume processing after human input using SQLite checkpoints.
-- Display ticket processing history and metrics.
-
-The project includes a setup guide and mocked workflow tests.
-
-[View project documentation →](projects/05-helpdesk-system/README.md)
-
-### 06 · Multi-User Chat System
-
-A conversational application that separates individual chat history from longer-term semantic memory.
-
-- Create and select local user profiles.
-- Manage multiple conversations per user.
-- Restore conversation history using LangGraph checkpoints.
-- Generate conversation titles.
-- Extract useful information from user messages.
-- Retrieve relevant memories across the same user's chats.
-- View stored memories in the Streamlit interface.
-- Re-embed legacy memories into a Gemini-backed collection.
-- Remove a chat's LangGraph checkpoints.
-
-#### Memory and persistence
+```mermaid
+flowchart LR
+    M[User message] --> RM[Retrieve relevant memories]
+    RM --> T[Trim context]
+    T --> G[Generate Gemini response]
+    G --> X[Extract and store new memories]
+    X --> D([Done])
+    subgraph Storage
+      SQ[(SQLite checkpoints<br/>per-chat messages)]
+      CH[(Chroma + Gemini embeddings<br/>cross-chat memories)]
+      JS[(JSON<br/>chat titles and metadata)]
+    end
+    G -. state .-> SQ
+    RM -. read .-> CH
+    X -. write .-> CH
+```
 
 | Data | Storage | Purpose |
-| --- | --- | --- |
-| Conversation messages | SQLite through LangGraph checkpoints | Restore an individual chat's state |
-| Semantic memories | Persistent Chroma collections with Gemini embeddings | Retrieve relevant information across a user's conversations |
-| Chat metadata | Local JSON files | Track conversation titles and metadata |
+|------|---------|---------|
+| Conversation messages | SQLite via LangGraph checkpoints | Restore an individual chat |
+| Semantic memories | Persistent Chroma collections with Gemini embeddings | Recall facts across a user's chats |
+| Chat metadata | Local JSON files | Titles and metadata |
 
-#### Conversation workflow
+### 04 · Meeting processor: sequential pipeline
 
-1. Retrieve memories relevant to the latest user message.
-2. Trim messages for the context passed to the model.
-3. Generate a Gemini response using conversation history and retrieved context.
-4. Extract and store useful information from the user's message.
+```mermaid
+flowchart LR
+    I[Text, audio or video] --> TR[Transcribe with Gemini<br/>retries on quota errors]
+    TR --> P[Extract participants]
+    P --> T[Identify topics]
+    T --> A[Extract action items]
+    A --> M[Generate formal minutes]
+    M --> S[Create executive summary]
+```
 
-User profiles organize local data. They do not provide authentication or access control.
-
-## Technology Stack
+## Technology stack
 
 | Area | Technologies |
-| --- | --- |
-| Language | Python |
-| Web interfaces | Streamlit |
-| Desktop file selection | Tkinter |
-| Language models | Google Gemini |
-| Model integration | LangChain Google GenAI |
-| Orchestration | LangChain |
-| Stateful workflows | LangGraph |
-| Vector storage | Chroma / ChromaDB |
-| Embeddings | Google Gemini embeddings |
-| Persistence | SQLite and JSON |
-| Validation and parsing | Pydantic |
-| PDF processing | PyPDF |
+|------|--------------|
+| Language | Python 3.11+ |
+| Models | Google Gemini (`gemini-2.5-flash` for generation, `gemini-embedding-001` for embeddings) |
+| Orchestration | LangChain, LangGraph |
+| Vector storage | Chroma |
+| Persistence | SQLite (LangGraph checkpoints), JSON |
+| Interfaces | Streamlit, Tkinter (file picker) |
+| Validation and parsing | Pydantic, PyPDF2 |
 | Media transcription | Google Gen AI SDK |
 
-Most application interfaces and prompts are in Spanish. Documentation and code naming vary by project.
+Prompts and interfaces are mostly in Spanish; code naming varies by project. Check each project's configuration for the exact model names before running it.
 
-## Getting Started
+## Getting started
 
-### Clone the repository
+Each project runs independently. There is no shared launcher or repository-wide dependency file.
 
 ```bash
 git clone https://github.com/bCharry15/Langchain-Langgraph-Ai-Projects.git
 cd Langchain-Langgraph-Ai-Projects
 ```
 
-### Choose a project
+You need Python 3.11 or newer and a [Google API key](https://aistudio.google.com/apikey) with access to the configured generation and embedding models.
 
-Each project runs independently. There is no repository-wide launcher or shared dependency file.
+| Project | Setup |
+|---------|-------|
+| 01 CV Analyzer | [Installation and usage](projects/01-cv-analyzer/README.md) |
+| 02 Configurable Chatbot | [Installation and usage](projects/02-configurable-ai-chatbot/README.md) |
+| 05 Helpdesk System | [Installation, indexing and tests](projects/05-helpdesk-system/README.md) |
+| 03 Legal RAG, 04 Meeting Processor, 06 Multi-User Chat | See [dependencies for projects without a manifest](#dependencies-for-projects-without-a-manifest) |
 
-| Project | Setup documentation |
-| --- | --- |
-| CV Analyzer | [Installation and usage](projects/01-cv-analyzer/README.md) |
-| Configurable Chatbot | [Installation and usage](projects/02-configurable-ai-chatbot/README.md) |
-| Helpdesk System | [Installation, indexing, and tests](projects/05-helpdesk-system/README.md) |
-| Legal RAG Assistant | Dependency manifest and document-index setup still need to be documented |
-| Meeting Processor | Dependency manifest and standalone setup guide still need to be added |
-| Multi-User Chat System | Dependency manifest and standalone setup guide still need to be added |
+### Quick start: Helpdesk System
 
-### Example: Run the Helpdesk System
-
-Requires Python 3.11 or newer and a Google API key with access to the configured generation and embedding models.
-
-From the repository root, using Windows CMD:
+**Windows (CMD):**
 
 ```bat
 cd projects\05-helpdesk-system
@@ -180,70 +147,116 @@ python -m venv .venv
 copy .env.example .env
 ```
 
-Edit `.env` and add your Google API key:
+**macOS / Linux:**
+
+```bash
+cd projects/05-helpdesk-system
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+Edit `.env` and set your key:
 
 ```dotenv
 GOOGLE_API_KEY=your_google_api_key
 ```
 
-Build the knowledge base:
+Build the knowledge base, then start the app:
 
-```bat
-.venv\Scripts\python.exe -X utf8 setup_rag.py
+```bash
+python -X utf8 setup_rag.py
+python -m streamlit run app.py
 ```
 
-Start the application:
+(Use `.venv\Scripts\python.exe` or `.venv/bin/python` if the virtual environment is not activated.) Open the local address that Streamlit prints.
 
-```bat
-.venv\Scripts\python.exe -m streamlit run app.py
+Other projects may require `GOOGLE_API_KEY` to be set in the process environment. A `.env` file is only read where the application explicitly loads it.
+
+### Dependencies for projects without a manifest
+
+Projects 03, 04 and 06 do not have a `requirements.txt` yet. These are the packages their code imports; install them in a virtual environment per project.
+
+<details>
+<summary><b>Show package lists</b></summary>
+
+**03 · Legal RAG Assistant**
+
+```
+streamlit
+langchain-core
+langchain-classic
+langchain-chroma
+langchain-google-genai
 ```
 
-Open the local address printed by Streamlit.
+Requires a prepared local Chroma index of your legal documents.
 
-Other projects may require `GOOGLE_API_KEY` to be set in the process environment. A `.env` file is used only where the application explicitly loads it.
+**04 · Meeting Processor**
 
-Check each project's configuration and model names before running it.
+```
+langgraph
+langchain-google-genai
+google-genai
+```
+
+Tkinter ships with most Python installers; on some Linux distributions it needs a separate package.
+
+**06 · Multi-User Chat**
+
+```
+streamlit
+langgraph
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-chroma
+langchain-google-genai
+chromadb
+pydantic
+```
+
+</details>
 
 ## Tests
 
-The Helpdesk project includes mocked tests for:
+The Helpdesk project includes mocked tests for retrieved context, automatic responses, and escalation with resumption after human input. They simulate external services, so they run without calling Gemini.
 
-- Retrieved context.
-- Automatic responses.
-- Escalation and resumption after human input.
-
-From the Helpdesk directory, after installing dependencies:
-
-```bat
-.venv\Scripts\python.exe -X utf8 -m unittest test_helpdesk_flow -v
+```bash
+cd projects/05-helpdesk-system
+python -X utf8 -m unittest test_helpdesk_flow -v
 ```
 
-These tests simulate external services without calling Gemini. They do not cover all projects in the repository.
+The other projects do not have automated tests yet (see the [roadmap](#roadmap)).
 
-## Current Scope
+## Design decisions
 
-These projects document an ongoing learning process and are intended for local educational use.
+- **Structured outputs over free text.** The CV analyzer and memory extractor use Pydantic schemas, so results can be validated and rendered reliably.
+- **Separate short-term and long-term memory.** Chat state lives in LangGraph checkpoints; reusable user facts live in a vector store, so they can be recalled in a new conversation. The app can also remove a chat's checkpoints.
+- **Human review is a real pause, not a flag.** The helpdesk graph is compiled with an interrupt before the human step, so the run is resumable.
+- **Query expansion for retrieval.** Alternative queries are generated before searching Chroma to improve recall on short or ambiguous questions.
+- **Resilient transcription.** The meeting processor retries after temporary quota or availability errors.
 
-- Generation, embeddings, and transcription depend on external APIs and consume provider quota.
-- Local user profiles do not replace authentication.
-- Conversations, metadata, and vector indexes may contain personal information.
-- Generated answers and extracted information can be incomplete or incorrect.
-- Resume evaluations, legal answers, meeting minutes, and support responses require human review before use.
+## Scope and limitations
 
-Keep API keys, conversations, local databases, and generated indexes out of version control.
+These projects document an ongoing learning process and are meant for local educational use.
 
-## Planned Improvements
+- Generation, embeddings and transcription depend on external APIs and consume provider quota.
+- Local user profiles organize data; they are **not** authentication or access control.
+- Conversations, metadata and vector indexes can contain personal information. Keep them, and your API keys, out of version control.
+- Resumes, legal documents, meeting audio and support tickets are untrusted input. Model output can be incomplete, incorrect or influenced by the content it reads, so resume evaluations, legal answers, meeting minutes and support replies need human review before use.
 
-- Add dependency manifests and setup guides for projects 03, 04, and 06.
-- Expand automated tests beyond the Helpdesk workflow.
-- Improve conversation-state handling and resource cleanup.
-- Standardize configuration and error reporting.
-- Add screenshots and usage examples for each application.
+## Roadmap
+
+- [ ] Add `requirements.txt` and a setup guide for projects 03, 04 and 06.
+- [ ] Expand automated tests beyond the Helpdesk workflow.
+- [ ] Add prompt-injection test cases for the CV analyzer and the RAG projects.
+- [ ] Add screenshots and usage examples for each application.
+- [ ] Add a CI workflow that runs the existing tests on every push.
+- [ ] Standardize configuration and error reporting across projects.
+- [ ] Improve conversation-state handling and resource cleanup.
 
 ## Author
 
-**Brayan Stiven Charry Vela**
+**Brayan Stiven Charry Vela**, Systems Engineering student at Universidad del Cauca, focused on secure backend development and applied AI.
 
-Systems Engineering student at Universidad del Cauca.
-
-[GitHub](https://github.com/bCharry15)
+[GitHub](https://github.com/bCharry15) · [LinkedIn](https://www.linkedin.com/in/brayan-steven-charry-vela-53b4b0310/)
